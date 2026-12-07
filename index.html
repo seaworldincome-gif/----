@@ -1,74 +1,93 @@
-function readFileAsBase64(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const result = String(reader.result || '');
-            const commaIdx = result.indexOf(',');
-            resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استمارة الانضمام لمشروع منحة التميز المؤسسي - الدورة الرابعة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --emerald-950: #05261c;
+      --emerald-900: #083b2c;
+      --emerald-800: #0c523d;
+      --emerald-700: #116b50;
+      --emerald-600: #168765;
+      --emerald-100: #dcf3eb;
+      --emerald-50: #f2fbf7;
+      --gold-700: #9a6b19;
+      --gold-600: #b88220;
+      --gold-500: #d49b2a;
+      --gold-400: #e7b84b;
+      --gold-100: #fdf4dc;
+      --gold-50: #fffcf3;
+      --ink-900: #12211b;
+      --ink-700: #2f453c;
+      --ink-500: #597066;
+      --surface: #ffffff;
+      --bg-page: #f4f7f5;
+      --border: #dce6e1;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-lg: 0 20px 50px rgba(5, 38, 28, 0.12);
+      --shadow-md: 0 10px 25px rgba(5, 38, 28, 0.07);
+    }
 
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!validateForm()) return;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'جاري إرسال الطلب...';
+    body {
+      font-family: 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(212, 155, 42, 0.12), transparent 42%),
+        radial-gradient(circle at 90% 8%, rgba(17, 107, 80, 0.12), transparent 45%),
+        var(--bg-page);
+      color: var(--ink-900);
+      line-height: 1.75;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
 
-        let cvFileBase64 = '';
-        let cvFileType = '';
-        if (cvFileData) {
-          try {
-            cvFileBase64 = await readFileAsBase64(cvFileData);
-            cvFileType = cvFileData.type || 'application/pdf';
-          } catch (_) {}
-        }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
 
-        const data = {
-          fullName: document.getElementById('fullName').value.trim(),
-          age: document.getElementById('age').value.trim(),
-          centerOrVillage: document.getElementById('centerOrVillage').value.trim(),
-          phoneWhatsapp: document.getElementById('phoneWhatsapp').value.trim(),
-          email: document.getElementById('email').value.trim(),
-          facebookUrl: document.getElementById('facebookUrl').value.trim() || 'غير مرفق',
-          college: document.getElementById('college').value,
-          major: document.getElementById('major').value.trim(),
-          university: document.getElementById('university').value.trim(),
-          gradYearOrLevel: document.getElementById('gradYearOrLevel').value.trim(),
-          degree: form.querySelector('input[name="degree"]:checked')?.value || '',
-          isCertifiedTrainer: form.querySelector('input[name="isCertifiedTrainer"]:checked')?.value || '',
-          accreditationBody: accreditationInput.value.trim() || '—',
-          trainingYears: trainingYearsInput.value.trim() || '—',
-          trainingPlan: document.getElementById('trainingPlan').value,
-          experienceSummary: document.getElementById('experienceSummary').value.trim(),
-          trainingOffered: document.getElementById('trainingOffered').value.trim(),
-          whyJoin: document.getElementById('whyJoin').value.trim(),
-          cvFileName: cvFileData ? cvFileData.name : 'غير مرفق',
-          cvFileType,
-          cvFileBase64
-        };
+    .hero-card {
+      background: linear-gradient(135deg, var(--emerald-950) 0%, var(--emerald-800) 58%, var(--emerald-700) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 32px 26px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(231, 184, 75, 0.35);
+    }
 
-        try {
-          await fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(data)
-          });
-        } catch (_) {}
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(231, 184, 75, 0.14) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
 
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'إرسال استمارة الانضمام';
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
 
-        document.getElementById('waGroupJoinLink').href = WA_GROUP_URL;
-        successPanel.classList.add('visible');
-        successPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        showToast('تم استلام طلبك بنجاح — جاري التحويل لجروب الواتساب الرسمي');
-
-        setTimeout(() => {
-          window.open(WA_GROUP_URL, '_blank', 'noopener,noreferrer');
-        }, 900);
-      });
+    .partners-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1
